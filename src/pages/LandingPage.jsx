@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { CITIES_DATA } from '../data/waterBodies';
+
 import {
   LogOut,
   ArrowUpRight,
@@ -89,7 +91,7 @@ const INDIA_LON_LAT = [
   [97.3, 28.1], [96.0, 26.5], [94.8, 25.2], [93.2, 22.2], [92.2, 23.0],
   [91.8, 25.2], [89.8, 25.8], [89.0, 22.0], [87.0, 21.4], [85.0, 19.8],
   [83.3, 17.7], [80.8, 16.0], [80.3, 13.1], [79.8, 10.3], [77.5, 8.1],
-  [76.2, 9.9],  [74.8, 12.9], [73.8, 15.5], [72.8, 19.1], [72.6, 21.2],
+  [76.2, 9.9], [74.8, 12.9], [73.8, 15.5], [72.8, 19.1], [72.6, 21.2],
   [70.8, 20.7], [69.0, 22.2], [68.2, 23.7], [70.2, 24.6], [69.5, 26.9],
   [71.0, 27.9], [73.0, 29.9], [74.5, 31.6], [74.0, 34.4],
 ];
@@ -97,7 +99,7 @@ const INDIA_LON_LAT = [
 // Accurate GPS coordinates [longitude, latitude]
 const INDIA_MARKERS = [
   { label: 'Nagpur • NMC', lon: 79.09, lat: 21.15, color: '#22d3ee', dx: 10, dy: -4 },
-  { label: 'Pune • PMC',   lon: 73.86, lat: 18.52, color: '#34d399', dx: 10, dy: 12 },
+  { label: 'Pune • PMC', lon: 73.86, lat: 18.52, color: '#34d399', dx: 10, dy: 12 },
   { label: 'Mumbai • BMC', lon: 72.88, lat: 19.08, color: '#fbbf24', dx: -88, dy: -2 },
 ];
 
@@ -118,12 +120,32 @@ function fadeBand(p, start, end, feather = 0.08) {
   return 1;
 }
 
-export default function LandingPage({ onLogout }) {
+export default function LandingPage({ onLogout, onOpenMap }) {
+  const [selectedCity, setSelectedCity] = useState('');
+  const [selectedLakeId, setSelectedLakeId] = useState('');
+  const [showLocationMenu, setShowLocationMenu] = useState(false);
+
+  const availableWaterBodies = selectedCity ? CITIES_DATA[selectedCity] : [];
   const scrollTrackRef = useRef(null);
   const canvasRef = useRef(null);
   const [activeNav, setActiveNav] = useState(null);
   const [drawerData, setDrawerData] = useState(null);
   const [progress, setProgress] = useState(0);
+
+  const handleCityChange = (e) => {
+    setSelectedCity(e.target.value);
+    setSelectedLakeId('');
+  };
+
+  const handleWaterBodyChange = (e) => {
+    const lakeId = e.target.value;
+    setSelectedLakeId(lakeId);
+
+    const targetLake = availableWaterBodies.find((wb) => wb.id === lakeId);
+    if (targetLake && onOpenMap) {
+      onOpenMap(targetLake);
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -185,7 +207,6 @@ export default function LandingPage({ onLogout }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('mousemove', onMouseMove);
 
-    // Helper: compute 3D position on an inclined elliptical orbit
     const getOrbitPoint = (cx, cy, rx, ry, rot, ang) => {
       const localX = Math.cos(ang) * rx;
       const localY = Math.sin(ang) * ry;
@@ -194,7 +215,7 @@ export default function LandingPage({ onLogout }) {
       return {
         x: cx + localX * cosR - localY * sinR,
         y: cy + localX * sinR + localY * cosR,
-        z: Math.sin(ang), // > 0 is IN FRONT of Earth, < 0 is BEHIND Earth
+        z: Math.sin(ang),
       };
     };
 
@@ -225,8 +246,8 @@ export default function LandingPage({ onLogout }) {
             ? 'rgba(251, 191, 36, 0.42)'
             : 'rgba(251, 191, 36, 0.12)'
           : isFront
-          ? 'rgba(34, 211, 238, 0.45)'
-          : 'rgba(34, 211, 238, 0.12)';
+            ? 'rgba(34, 211, 238, 0.45)'
+            : 'rgba(34, 211, 238, 0.12)';
       ctx.lineWidth = isFront ? 1.35 : 0.85;
       ctx.setLineDash(isFront ? [6, 8] : [3, 10]);
       ctx.stroke();
@@ -238,7 +259,7 @@ export default function LandingPage({ onLogout }) {
       const pt = getOrbitPoint(cx, cy, tr.rx, tr.ry, tr.rot, ang);
       const isFront = pt.z >= 0;
       const isAmber = tr.color === 'amber';
-      const depthScale = 0.72 + ((pt.z + 1) / 2) * 0.46; // smaller when behind, larger in front
+      const depthScale = 0.72 + ((pt.z + 1) / 2) * 0.46;
 
       // Glowing trailing arc behind the satellite
       ctx.save();
@@ -266,7 +287,7 @@ export default function LandingPage({ onLogout }) {
       }
       ctx.restore();
 
-      // Scanning beam only when satellite is in FRONT of Earth (never cuts awkwardly behind)
+      // Scanning beam only when satellite is in FRONT of Earth
       if (isFront && beamAlpha > 0.05) {
         const targetX = cx + tr.targetX;
         const targetY = cy + tr.targetY;
@@ -295,7 +316,6 @@ export default function LandingPage({ onLogout }) {
         ctx.closePath();
         ctx.fill();
 
-        // Pulsing footprint ring where ray hits the planet
         const ping = (time * 1.1 + (isAmber ? 0.5 : 0)) % 1;
         ctx.strokeStyle = isAmber
           ? `rgba(251, 191, 36, ${(1 - ping) * beamAlpha * 0.7})`
@@ -315,7 +335,6 @@ export default function LandingPage({ onLogout }) {
       ctx.rotate(faceAngle);
       ctx.scale(depthScale, depthScale);
 
-      // Soft aura around satellite
       const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, 20);
       aura.addColorStop(0, isAmber ? 'rgba(251,191,36,0.55)' : 'rgba(34,211,238,0.55)');
       aura.addColorStop(1, 'rgba(0,0,0,0)');
@@ -381,7 +400,7 @@ export default function LandingPage({ onLogout }) {
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // 1. BACK HALF of orbital tracks & satellites (strictly BEHIND Earth)
+      // 1. BACK HALF of orbital tracks & satellites
       orbitTracks.forEach((tr) => drawOrbitHalf(cx, cy, tr, false, alpha * satOpacity));
       orbitTracks.forEach((tr) => {
         const ang = time * tr.speed + tr.phase + currentP * 0.5;
@@ -390,7 +409,7 @@ export default function LandingPage({ onLogout }) {
         }
       });
 
-      // 2. Massive planetary atmospheric halo (Ch 1 drama)
+      // 2. Massive planetary atmospheric halo
       const outerHalo = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R * 1.58);
       outerHalo.addColorStop(0, 'rgba(34, 211, 238, 0.42)');
       outerHalo.addColorStop(0.35, 'rgba(14, 165, 233, 0.22)');
@@ -418,7 +437,6 @@ export default function LandingPage({ onLogout }) {
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.clip();
 
-      // Rotating latitude & longitude wireframe
       ctx.strokeStyle = 'rgba(103, 232, 249, 0.26)';
       ctx.lineWidth = 0.9;
       for (let i = -4; i <= 4; i++) {
@@ -436,7 +454,6 @@ export default function LandingPage({ onLogout }) {
         ctx.stroke();
       }
 
-      // Sweeping equatorial radar scanner band across Earth in Ch 1
       const scanY = cy + Math.sin(time * 0.9) * R * 0.85;
       const scanGrad = ctx.createLinearGradient(0, scanY - 24, 0, scanY + 24);
       scanGrad.addColorStop(0, 'rgba(34,211,238,0)');
@@ -517,7 +534,7 @@ export default function LandingPage({ onLogout }) {
         ctx.fill();
       });
 
-      // 3. FRONT HALF of orbital tracks & satellites (clearly AROUND Earth)
+      // 3. FRONT HALF of orbital tracks & satellites
       orbitTracks.forEach((tr) => drawOrbitHalf(cx, cy, tr, true, alpha * satOpacity));
       orbitTracks.forEach((tr) => {
         const ang = time * tr.speed + tr.phase + currentP * 0.5;
@@ -539,7 +556,6 @@ export default function LandingPage({ onLogout }) {
 
       ctx.clearRect(0, 0, w, h);
 
-      // Deep space backdrop
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
       bg.addColorStop(0, '#041a2f');
       bg.addColorStop(0.55, '#020a16');
@@ -547,7 +563,6 @@ export default function LandingPage({ onLogout }) {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle warp starfield reacting to scroll
       const cx = w * 0.5;
       const cy = h * 0.5;
       stars.forEach((s) => {
@@ -632,23 +647,87 @@ export default function LandingPage({ onLogout }) {
                 { id: 'about', label: 'About' },
                 { id: 'reports', label: 'Reports' },
                 { id: 'location', label: 'Location' },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveNav(item.id);
-                    setDrawerData(NAV_SECTIONS[item.id]);
-                  }}
-                  className={`relative text-[11px] uppercase tracking-[0.22em] font-medium transition cursor-pointer py-2 ${
-                    activeNav === item.id ? 'text-cyan-300' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                  {activeNav === item.id && (
-                    <span className="absolute left-0 right-0 -bottom-[1px] h-[1.5px] bg-gradient-to-r from-cyan-400 to-emerald-400" />
-                  )}
-                </button>
-              ))}
+              ].map((item) => {
+                if (item.id === 'location') {
+                  return (
+                    <div key={item.id} className="relative">
+                      <button
+                        onClick={() => setShowLocationMenu((prev) => !prev)}
+                        className={`relative text-[11px] uppercase tracking-[0.22em] font-medium transition cursor-pointer py-2 ${
+                          showLocationMenu ? 'text-cyan-300' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {item.label}
+                        {showLocationMenu && (
+                          <span className="absolute left-0 right-0 -bottom-[1px] h-[1.5px] bg-gradient-to-r from-cyan-400 to-emerald-400" />
+                        )}
+                      </button>
+
+                      {/* Floating City -> Water Body Dropdown */}
+                      {showLocationMenu && (
+                        <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl bg-[#041222]/95 backdrop-blur-xl border border-cyan-400/30 p-4 shadow-2xl z-50">
+                          <label className="block text-[10px] uppercase tracking-[0.2em] text-cyan-300 font-semibold mb-1.5">
+                            1. Select City
+                          </label>
+                          <select
+                            value={selectedCity}
+                            onChange={handleCityChange}
+                            className="w-full px-3 py-2 rounded-lg bg-[#020817] border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-cyan-400 cursor-pointer"
+                          >
+                            <option value="">-- Choose a city --</option>
+                            {Object.keys(CITIES_DATA).map((city) => (
+                              <option key={city} value={city}>
+                                {city}
+                              </option>
+                            ))}
+                          </select>
+
+                          <label className="block text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-semibold mt-3 mb-1.5">
+                            2. Select Water Body
+                          </label>
+                          <select
+                            value={selectedLakeId}
+                            onChange={(e) => {
+                              setShowLocationMenu(false);
+                              handleWaterBodyChange(e);
+                            }}
+                            disabled={!selectedCity}
+                            className="w-full px-3 py-2 rounded-lg bg-[#020817] border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                          >
+                            <option value="">
+                              {selectedCity ? `-- Choose in ${selectedCity} --` : 'Select a city first'}
+                            </option>
+                            {availableWaterBodies.map((wb) => (
+                              <option key={wb.id} value={wb.id}>
+                                {wb.name} ({wb.status})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setShowLocationMenu(false);
+                      setActiveNav(item.id);
+                      setDrawerData(NAV_SECTIONS[item.id]);
+                    }}
+                    className={`relative text-[11px] uppercase tracking-[0.22em] font-medium transition cursor-pointer py-2 ${
+                      activeNav === item.id ? 'text-cyan-300' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                    {activeNav === item.id && (
+                      <span className="absolute left-0 right-0 -bottom-[1px] h-[1.5px] bg-gradient-to-r from-cyan-400 to-emerald-400" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="hidden sm:flex items-center gap-3 text-[10px] font-mono tracking-[0.2em] text-slate-300">
@@ -764,14 +843,18 @@ export default function LandingPage({ onLogout }) {
               <button
                 key={mod.id}
                 onMouseMove={handleCardMove}
-                onClick={() =>
-                  setDrawerData({
-                    index: `${mod.num} / ${mod.tag}`,
-                    title: mod.title,
-                    subtitle: mod.metric,
-                    body: mod.details,
-                  })
-                }
+                onClick={() => {
+                  if (mod.id === 'select' && onOpenMap) {
+                    onOpenMap();
+                  } else {
+                    setDrawerData({
+                      index: `${mod.num} / ${mod.tag}`,
+                      title: mod.title,
+                      subtitle: mod.metric,
+                      body: mod.details,
+                    });
+                  }
+                }}
                 className="morpho-card rounded-3xl p-7 text-left flex flex-col justify-between min-h-[290px] group cursor-pointer"
               >
                 <div>
