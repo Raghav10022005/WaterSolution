@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* --- 1. EXISTING ADMIN LOGIN ANIMATIONS (KEEP THESE) --- */
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px) translateX(0px);
@@ -58,4 +59,98 @@
 
 .animate-water-dash {
   animation: waterDash 3s linear infinite;
+}
+
+/* --- 2. NEW LANDING PAGE STYLES (ADD BELOW) --- */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #02060c;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.morpho-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(7, 24, 38, 0.55) 0%, rgba(2, 8, 16, 0.85) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.4s ease,
+              box-shadow 0.5s ease;
+}
+
+.morpho-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(34, 211, 238, 0.14),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.morpho-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(103, 232, 249, 0.45);
+  box-shadow: 0 24px 60px -20px rgba(6, 182, 212, 0.25);
+}
+
+.morpho-card:hover::before {
+  opacity: 1;
+}
+
+@keyframes slowFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+.animate-slow-float {
+  animation: slowFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-up-delay {
+  opacity: 0;
+  animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+.animate-fade-up-delay-2 {
+  opacity: 0;
+  animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+
+.noise-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 26px 26px;
 }
