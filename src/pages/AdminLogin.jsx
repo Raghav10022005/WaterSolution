@@ -21,10 +21,10 @@ export default function AdminLogin({ onLoginSuccess }) {
 
         // Demo check for competition prototype (replace with your backend API call)
         setTimeout(() => {
-            if (username === 'admin' && password === 'pravaah123') {
+            if (username === 'admin' && password === 'admin') {
                 if (onLoginSuccess) onLoginSuccess();
             } else {
-                setError('Invalid admin credentials. (Demo: admin / pravaah123)');
+                setError('Invalid admin credentials. (Demo: admin / admin)');
             }
             setIsLoading(false);
         }, 600);
