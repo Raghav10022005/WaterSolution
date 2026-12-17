@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-10px) translateX(6px);
+  }
+}
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes waterDash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-radar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarPing 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-radar-ping-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarPing 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation-delay: 1.5s;
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 5s linear infinite;
+}
+
+.animate-water-dash {
+  animation: waterDash 3s linear infinite;
+}
