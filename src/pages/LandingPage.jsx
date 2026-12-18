@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CITIES_DATA } from '../data/waterBodies';
+import { CITIES_DATA } from '../data/waterBodies.js'
 
 import {
   LogOut,
