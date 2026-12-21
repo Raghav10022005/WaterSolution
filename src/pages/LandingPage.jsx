@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { CITIES_DATA } from '../data/waterBodies.js'
+import { CITIES_DATA } from '../data/waterBodies';
+import { PAST_REPORTS } from '../data/pastReports';
+import ReportList from '../components/ReportList';
 
 import {
   LogOut,
@@ -23,7 +25,8 @@ const NAV_SECTIONS = {
     index: '02 / REPORTS',
     title: 'Evidence across every season.',
     subtitle: 'Dated Spectral & Area Logs',
-    body: 'Generates structured NDWI, NDCI, and NDTI trend reports calibrated against MPCB field samples. Every report carries exact satellite pass dates and handles monsoon cloud gaps automatically via SAR.',
+    body: 'Dated NDWI, NDCI and NDTI trend reports, checked against MPCB field samples.',
+    reports: PAST_REPORTS,
   },
   location: {
     index: '03 / LOCATION',
@@ -932,6 +935,8 @@ export default function LandingPage({ onLogout, onOpenMap }) {
               <p className="text-sm text-slate-300 leading-7 font-light">
                 {drawerData.body}
               </p>
+
+              {drawerData.reports && <ReportList reports={drawerData.reports} />}
             </div>
 
             <button
