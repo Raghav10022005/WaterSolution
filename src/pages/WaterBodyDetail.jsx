@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react';
 import { FileText, Minus, Plus } from 'lucide-react';
 import { LAYERS, WORKFLOW_STEPS } from '../data/layers';
 import LakeSchematic from '../components/LakeSchematic';
-import MapSidebar from '../components/MapSidebar';
-import useLakeFilter from '../hooks/useLakeFilter';
-import useLocationImport from '../hooks/useLocationImport';
-import { pointToLake } from '../utils/locationImport';
+import LakePageSidebar from '../components/LakePageSidebar';
 
 // Stable pseudo-random sample numbers per lake (placeholders until real data is wired)
 function sampleStats(lake) {
@@ -39,10 +36,6 @@ export default function WaterBodyDetail({
   const [zoom, setZoom] = useState(1);
   const [note, setNote] = useState('');
 
-  const { filterProps } = useLakeFilter(lake);
-  const ownImport = useLocationImport();
-  const imp = locationImport || ownImport;
-
   const layer = LAYERS.find((l) => l.id === layerId) || LAYERS[0];
   const stats = useMemo(() => sampleStats(lake), [lake]);
 
@@ -61,28 +54,16 @@ export default function WaterBodyDetail({
   return (
     <div className="h-screen w-full flex bg-[#050b17] text-slate-100 overflow-hidden">
       {/* ---------------- left sidebar (shared with the map page) ---------------- */}
-      <MapSidebar
-        {...filterProps}
+      <LakePageSidebar
+        lake={lake}
+        onSelectLake={onSelectLake}
         onBack={onBack}
-        backLabel="Back to Satellite Map"
-        subtitle="Water-Body Analysis"
         viewMode="2d"
         onViewModeChange={(mode) => {
           if (mode === '3d') handleOpen3D();
         }}
-        selectedId={lake.id}
-        onSelectLake={onSelectLake}
-        importedPoints={imp.points}
-        importInfo={imp.info}
-        importError={imp.error}
-        onImportFile={async (file) => {
-          const used = await imp.importFile(file);
-          // show the first imported point right here, like any other water body
-          if (used) onSelectLake?.(pointToLake(used[0]));
-        }}
-        onClearImport={imp.clear}
-        onSelectPoint={(pt) => onSelectLake?.(pointToLake(pt))}
-        onReset={onResetToIndia}
+        onResetToIndia={onResetToIndia}
+        locationImport={locationImport}
       />
 
       {/* ---------------- main ---------------- */}

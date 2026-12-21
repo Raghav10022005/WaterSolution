@@ -34,6 +34,7 @@ const selectClass =
  *  subtitle          small text under the logo (default '2D Satellite Map')
  *  viewMode          '2d' | '3d'                 highlights the active toggle button
  *  onViewModeChange  (mode) => void              shows the 2D map / 3D view toggle
+ *  children          extra content shown under the list (e.g. a Layers section)
  */
 export default function MapSidebar({
   onBack,
@@ -58,6 +59,7 @@ export default function MapSidebar({
   subtitle = '2D Satellite Map',
   viewMode = '2d',
   onViewModeChange,
+  children,
 }) {
   const fileInputRef = useRef(null);
 
@@ -279,6 +281,8 @@ export default function MapSidebar({
         );
       })}
     </div>
+
+    {children && <div className="shrink-0 mt-3">{children}</div>}
 
     {onReset && (
       <button
