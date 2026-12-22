@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { INDIA_LON_LAT, INDIA_MARKERS } from './constants';
+import { INDIA_MARKERS } from './constants';
+import { INDIA_RINGS } from './indiaOutline';
 import { clamp, fadeBand, projectIndia } from './helpers';
 
 function getOrbitPoint(cx, cy, rx, ry, rot, ang) {
@@ -320,24 +321,28 @@ export default function EarthAnimation({ scrollTrackRef, setProgress }) {
       ctx.fillStyle = scanGrad;
       ctx.fillRect(cx - R, scanY - 24, R * 2, 48);
 
-      // Chapter 2: Accurate lat/lon India map centered on Earth
+      // Chapter 2: accurate India map (real boundary data) centered on Earth
       if (indiaAlpha > 0.02) {
         const scale = R * 0.044;
         ctx.save();
         ctx.translate(cx, cy + R * 0.04);
         ctx.globalAlpha = alpha * indiaAlpha;
 
+        // mainland + island groups are drawn as one path (one ring each)
         ctx.beginPath();
-        INDIA_LON_LAT.forEach(([lon, lat], idx) => {
-          const [ix, iy] = projectIndia(lon, lat, scale);
-          if (idx === 0) ctx.moveTo(ix, iy);
-          else ctx.lineTo(ix, iy);
+        INDIA_RINGS.forEach((ring) => {
+          ring.forEach(([lon, lat], idx) => {
+            const [ix, iy] = projectIndia(lon, lat, scale);
+            if (idx === 0) ctx.moveTo(ix, iy);
+            else ctx.lineTo(ix, iy);
+          });
+          ctx.closePath();
         });
-        ctx.closePath();
 
         ctx.fillStyle = 'rgba(16, 185, 129, 0.3)';
         ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
         ctx.shadowColor = '#22d3ee';
         ctx.shadowBlur = 18;
         ctx.fill();

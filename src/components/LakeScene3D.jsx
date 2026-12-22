@@ -761,6 +761,8 @@ const LakeScene3D = forwardRef(function LakeScene3D(
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      // setSize() clears the canvas, so redraw now to avoid a blank frame (blink)
+      renderer.render(scene, camera);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);

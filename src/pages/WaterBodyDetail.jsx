@@ -28,6 +28,7 @@ export default function WaterBodyDetail({
   onSelectLake,
   onBack,
   onOpen3D,
+  onCompare,
   onReport,
   locationImport, // shared imported-points state from App
   onResetToIndia, // () => void
@@ -186,10 +187,10 @@ export default function WaterBodyDetail({
             </div>
 
             <button
-              onClick={handleOpen3D}
+              onClick={() => onCompare?.(lake)}
               className="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#04121c] text-sm font-bold transition cursor-pointer"
             >
-              Open 3D view of {lake.name}
+              Compare
             </button>
             {note && <p className="text-[11px] text-slate-400 text-center -mt-1">{note}</p>}
           </section>
