@@ -100,13 +100,21 @@ export default function WaterBodyDetail({
                 </button>
               );
             })}
-            <button
-              onClick={() => onReport?.(lake)}
-              className="ml-1 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#04121c] text-xs font-bold transition cursor-pointer"
-            >
-              <FileText className="w-4 h-4" />
-              Report
-            </button>
+            <div className="group relative ml-1">
+              <button
+                onClick={() => onReport?.(lake)}
+                aria-describedby="tip-report"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#04121c] text-xs font-bold transition cursor-pointer"
+              >
+                <FileText className="w-4 h-4" />
+                Report
+              </button>
+              {/* shown on hover */}
+              <span id="tip-report" role="tooltip" className="pointer-events-none absolute z-50 rounded-lg border border-cyan-400/60 bg-[#0a2a3d] px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.25)] opacity-0 transition-opacity group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 top-full left-1/2 -translate-x-1/2 mt-2 w-44">
+                <span aria-hidden="true" className="absolute -top-[5px] left-1/2 -ml-1 w-2 h-2 rotate-45 border-l border-t border-cyan-400/60 bg-[#0a2a3d]" />
+                {onReport ? "Get a summary of this lake's findings" : 'Lake findings report · coming soon'}
+              </span>
+            </div>
           </div>
         </header>
 
@@ -186,12 +194,20 @@ export default function WaterBodyDetail({
               </ul>
             </div>
 
-            <button
-              onClick={() => onCompare?.(lake)}
-              className="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#04121c] text-sm font-bold transition cursor-pointer"
-            >
-              Compare
-            </button>
+            <div className="group relative shrink-0">
+              <button
+                onClick={() => onCompare?.(lake)}
+                aria-describedby="tip-compare"
+                className="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#04121c] text-sm font-bold transition cursor-pointer"
+              >
+                Compare
+              </button>
+              {/* shown on hover, above the button so the panel does not cut it off */}
+              <span id="tip-compare" role="tooltip" className="pointer-events-none absolute z-50 rounded-lg border border-cyan-400/60 bg-[#0a2a3d] px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.25)] opacity-0 transition-opacity group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 bottom-full left-0 right-0 mb-2">
+                <span aria-hidden="true" className="absolute -bottom-[5px] left-1/2 -ml-1 w-2 h-2 rotate-45 border-r border-b border-cyan-400/60 bg-[#0a2a3d]" />
+                See how this lake has changed over time, side by side in 3D.
+              </span>
+            </div>
             {note && <p className="text-[11px] text-slate-400 text-center -mt-1">{note}</p>}
           </section>
         </div>

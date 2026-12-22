@@ -16,6 +16,38 @@ const IMAGERY_URL =
 const LABELS_URL =
   'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 
+/* ---------- Blinking "Click me" highlight on the water bodies ---------- */
+
+// below this zoom the lakes of one city overlap, so only one label per city is shown
+const LABEL_ZOOM = 11;
+
+const MARKER_CSS = `
+.pv-marker { position: relative; width: 18px; height: 18px; cursor: pointer; }
+.pv-dot, .pv-ring { position: absolute; inset: 0; border-radius: 9999px; box-sizing: border-box; }
+.pv-dot { border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,.5); }
+.pv-ring { border: 3px solid #22d3ee; animation: pv-ping 1.4s ease-out infinite; pointer-events: none; }
+.pv-label {
+  position: absolute; left: 50%; top: 27px; transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 10px; border-radius: 9999px;
+  background: #22d3ee; color: #04121c; font: 700 11px/1.2 Inter, sans-serif;
+  box-shadow: 0 0 14px rgba(34,211,238,.8); animation: pv-blink 1.2s ease-in-out infinite;
+}
+.pv-label::before {
+  content: ''; position: absolute; left: 50%; bottom: 100%; margin-left: -5px;
+  border: 5px solid transparent; border-bottom-color: #22d3ee;
+}
+.pv-far .pv-marker:not(.pv-lead) .pv-label { display: none; }
+/* zoomed out: Mumbai sits next to Pune, so its label moves to the left */
+.pv-far .pv-side .pv-label { left: auto; right: 27px; top: -1px; transform: none; }
+.pv-far .pv-side .pv-label::before {
+  left: 100%; bottom: auto; top: 50%; margin: -5px 0 0;
+  border-color: transparent; border-left-color: #22d3ee;
+}
+@keyframes pv-ping { from { transform: scale(1); opacity: 1; } to { transform: scale(2.8); opacity: 0; } }
+@keyframes pv-blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .pv-ring, .pv-label { animation: none; } }
+`;
+
 /* ---------- Tile pre-warming (the main fix for choppy zoom) ---------- */
 
 const warmed = new Set();
@@ -183,7 +215,22 @@ export default function MapView({
 
     L.tileLayer(LABELS_URL, tileOptions).addTo(map);
 
+    const showLabels = () =>
+      map.getContainer().classList.toggle('pv-far', map.getZoom() < LABEL_ZOOM);
+    map.on('zoomend', showLabels);
+    showLabels();
+
+    const labelledCities = new Set();
+
     ALL_WATER_BODIES.forEach((lake) => {
+      const lead = !labelledCities.has(lake.city);
+      labelledCities.add(lake.city);
+      const classes = [
+        'pv-marker',
+        lead ? 'pv-lead' : '',
+        cityOfLake(lake) === 'Mumbai' ? 'pv-side' : '',
+      ].join(' ');
+
       // HTML dot marker: keeps a constant pixel size while the map zooms.
       // (SVG circleMarkers get scaled with the zoom animation and flood the screen.)
       const marker = L.marker([lake.lat, lake.lng], {
@@ -192,9 +239,10 @@ export default function MapView({
           iconSize: [18, 18],
           iconAnchor: [9, 9],
           tooltipAnchor: [0, -10],
-          html: `<div style="width:18px;height:18px;border-radius:9999px;background:${lake.color};border:2px solid #ffffff;box-sizing:border-box;opacity:.92;box-shadow:0 0 8px rgba(0,0,0,.45)"></div>`,
+          html: `<div class="${classes}"><span class="pv-ring"></span><div class="pv-dot" style="background:${lake.color}"></div><span class="pv-label">Click here</span></div>`,
         }),
         riseOnHover: true,
+        zIndexOffset: lead ? 1000 : 0,
       }).addTo(map);
 
       marker.bindTooltip(lake.name, { direction: 'top' });
@@ -328,6 +376,8 @@ export default function MapView({
 
   return (
     <div className="h-screen w-full flex bg-[#020817] text-slate-100 overflow-hidden">
+      <style>{MARKER_CSS}</style>
+
       <MapSidebar
         onBack={onBack}
         {...filterProps}

@@ -99,18 +99,25 @@ export default function MapSidebar({
       {onViewModeChange && (
         <div className="shrink-0 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/80 border border-slate-800 mb-4">
           {[
-            { id: '2d', label: '2D map' },
-            { id: '3d', label: '3D view' },
+            { id: '2d', label: '2D map', tip: 'Flat map with analysis layers' },
+            { id: '3d', label: '3D view', tip: 'Lake depth and water level' },
           ].map((m) => (
-            <button
-              key={m.id}
-              onClick={() => onViewModeChange(m.id)}
-              className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                viewMode === m.id ? 'bg-cyan-700/60 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              {m.label}
-            </button>
+            <div key={m.id} className="group relative">
+              <button
+                onClick={() => onViewModeChange(m.id)}
+                aria-describedby={`tip-${m.id}`}
+                className={`w-full py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  viewMode === m.id ? 'bg-cyan-700/60 text-white' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {m.label}
+              </button>
+              {/* shown on hover */}
+              <span id={`tip-${m.id}`} role="tooltip" className="pointer-events-none absolute z-50 rounded-lg border border-cyan-400/60 bg-[#0a2a3d] px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.25)] opacity-0 transition-opacity group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 top-full left-1/2 -translate-x-1/2 mt-3 w-32">
+                <span aria-hidden="true" className="absolute -top-[5px] left-1/2 -ml-1 w-2 h-2 rotate-45 border-l border-t border-cyan-400/60 bg-[#0a2a3d]" />
+                {m.tip}
+              </span>
+            </div>
           ))}
         </div>
       )}
